@@ -9,6 +9,8 @@
 # Any modifications or derivative works of this code must retain this
 # copyright notice, and modified files need to carry a notice indicating
 # that they have been altered from the originals.
+#
+# Modified to add dynamic circuits.
 from .circuits import (
     tket_circSU2,
     tket_QV,
@@ -17,4 +19,6 @@ from .circuits import (
     multi_control_circuit,
     tket_bv_all_ones,
     trivial_bvlike_circuit,
+    dynamic_qft,
+    dynamic_ghz,
 )

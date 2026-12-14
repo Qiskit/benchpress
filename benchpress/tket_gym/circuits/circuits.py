@@ -9,6 +9,8 @@
 # Any modifications or derivative works of this code must retain this
 # copyright notice, and modified files need to carry a notice indicating
 # that they have been altered from the originals.
+#
+# Modified to add dynamic circuits.
 """Test circuit generation"""
 
 import numpy as np
@@ -209,3 +211,53 @@ def tket_random_clifford(num_qubits, num_gates=None, seed=None):
             out.Sdg(qubit)
 
     return out
+
+
+def dynamic_qft(num_qubits):
+    """Generate the semiclassical QFT of Griffiths and Niu (arXiv:quant-ph/9511007).
+
+    Parameters:
+        num_qubits (int): Number of qubits
+
+    Returns:
+        Circuit: Dynamic QFT circuit
+    """
+    qc = Circuit(num_qubits, num_qubits)
+    for bit, qubit in enumerate(reversed(range(num_qubits))):
+        for prev in range(bit):
+            qc.U1(2 ** (prev - bit), qubit, condition_bits=[prev], condition_value=1)
+        qc.H(qubit)
+        qc.Measure(qubit, bit)
+    return qc
+
+
+def dynamic_ghz(num_qubits):
+    """Prepare a GHZ state using parity measurements (arXiv:2308.13065).
+
+    Parameters:
+        num_qubits (int): Number of qubits
+
+    Returns:
+        Circuit: Dynamic GHZ circuit
+    """
+    checks = range(1, num_qubits - 1, 2)
+    qc = Circuit(num_qubits, len(checks))
+    for i in range(0, num_qubits, 2):
+        qc.H(i)
+
+    # Measure the parity of neighboring even qubits on the qubit between them.
+    for bit, i in enumerate(checks):
+        qc.CX(i - 1, i)
+        qc.CX(i + 1, i)
+        qc.Measure(i, bit)
+
+    # Reset each measured qubit. Each result contributes one X to the
+    # parity correction on every even qubit to its right.
+    for bit, i in enumerate(checks):
+        qc.X(i, condition_bits=[bit], condition_value=1)
+        for j in range(i + 1, num_qubits, 2):
+            qc.X(j, condition_bits=[bit], condition_value=1)
+
+    for i in range(1, num_qubits, 2):
+        qc.CX(i - 1, i)
+    return qc
