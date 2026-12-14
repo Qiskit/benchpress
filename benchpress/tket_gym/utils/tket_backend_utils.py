@@ -9,6 +9,8 @@
 # Any modifications or derivative works of this code must retain this
 # copyright notice, and modified files need to carry a notice indicating
 # that they have been altered from the originals.
+#
+# Modified to support control flow on flexible backends.
 import json
 import os
 from typing import Any
@@ -114,8 +116,10 @@ class TketFlexibleBackend(IBMQBackend):
     `NotImplementedError`.
     """
 
-    def __init__(self, min_qubits, layout="square"):
-        self._backend = FlexibleBackend(min_qubits, layout=layout)
+    def __init__(self, min_qubits, layout="square", control_flow=False):
+        self._backend = FlexibleBackend(
+            min_qubits, layout=layout, control_flow=control_flow
+        )
         self._backend_info = self._get_backend_info(self._backend.configuration(), None)
         config = self._backend.configuration()
         self._max_per_job = getattr(config, "max_experiments", 1)

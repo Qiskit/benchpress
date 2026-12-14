@@ -130,3 +130,56 @@ def random_clifford_optimized(num_qubits, seed=12345):
     qc = cliff.to_circuit()
 
     return qc
+
+
+def dynamic_qft(num_qubits):
+    """Generate the semiclassical QFT of Griffiths and Niu (arXiv:quant-ph/9511007).
+
+    Parameters:
+        num_qubits (int): Number of qubits
+
+    Returns:
+        QuantumCircuit: Dynamic QFT circuit
+    """
+    qc = QuantumCircuit(num_qubits, num_qubits)
+    for bit, qubit in enumerate(reversed(range(num_qubits))):
+        for prev in range(bit):
+            with qc.if_test((qc.clbits[prev], 1)):
+                qc.p(np.pi / 2 ** (bit - prev), qubit)
+        qc.h(qubit)
+        qc.measure(qubit, bit)
+    return qc
+
+
+def dynamic_ghz(num_qubits):
+    """Prepare a GHZ state using parity measurements (arXiv:2308.13065).
+
+    Parameters:
+        num_qubits (int): Number of qubits
+
+    Returns:
+        QuantumCircuit: Dynamic GHZ circuit
+    """
+    checks = range(1, num_qubits - 1, 2)
+    qc = QuantumCircuit(num_qubits, len(checks))
+    for i in range(0, num_qubits, 2):
+        qc.h(i)
+
+    # Measure the parity of neighboring even qubits on the qubit between them.
+    for bit, i in enumerate(checks):
+        qc.cx(i - 1, i)
+        qc.cx(i + 1, i)
+        qc.measure(i, bit)
+
+    # Reset each measured qubit. Each result contributes one X to the
+    # parity correction on every even qubit to its right.
+    for bit, i in enumerate(checks):
+        with qc.if_test((qc.clbits[bit], 1)):
+            qc.x(i)
+        for j in range(i + 1, num_qubits, 2):
+            with qc.if_test((qc.clbits[bit], 1)):
+                qc.x(j)
+
+    for i in range(1, num_qubits, 2):
+        qc.cx(i - 1, i)
+    return qc

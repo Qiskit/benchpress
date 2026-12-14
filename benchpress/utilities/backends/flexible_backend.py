@@ -9,6 +9,8 @@
 # Any modifications or derivative works of this code must retain this
 # copyright notice, and modified files need to carry a notice indicating
 # that they have been altered from the originals.
+#
+# Modified to report conditional support in the backend configuration.
 
 import math
 import scipy.optimize as opt
@@ -97,7 +99,7 @@ class FlexibleBackend(GenericBackendV2):
             backend_name=f"FlexibleBackend-{layout}",
             backend_version="1.0.0",
             basis_gates=self._basis_gates,
-            conditional=False,
+            conditional=control_flow,
             coupling_map=list(cmap) if cmap else cmap,
             gates=None,
             local=True,

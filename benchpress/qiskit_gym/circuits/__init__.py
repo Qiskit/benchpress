@@ -4,4 +4,6 @@ from .circuits import (
     bv_all_ones,
     trivial_bvlike_circuit,
     random_clifford_circuit,
+    dynamic_qft,
+    dynamic_ghz,
 )
